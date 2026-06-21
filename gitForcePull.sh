@@ -18,6 +18,8 @@ confirm_continue() {
 
   echo
   read -r -p "Продолжить выполнение скрипта? [y/N]: " answer
+  answer="${answer%$'\r'}"   # ← убираем \r для Windows-терминалов
+
   case "$answer" in
     y|Y|yes|YES|д|Д|да|ДА)
       return 0
