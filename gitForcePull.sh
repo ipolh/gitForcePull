@@ -7,6 +7,7 @@ MAX_BEHIND_COMMITS=1
 MAX_COMMIT_AGE_DAYS=3
 MAX_CHANGED_FILES=10
 CHECK_ONLY=0
+SKIP_FETCH=0
 
 die() {
   echo "Ошибка: $1" >&2
@@ -36,8 +37,11 @@ while [ "$#" -gt 0 ]; do
     -check)
       CHECK_ONLY=1
       ;;
+    -f)
+      SKIP_FETCH=1
+      ;;
     *)
-      die "неизвестный параметр: $1. Поддерживается только -check."
+      die "неизвестный параметр: $1. Поддерживается только -check и -f."
       ;;
   esac
   shift
@@ -49,7 +53,11 @@ if ! git rev-parse --git-dir > /dev/null 2>&1; then
 fi
 
 # Выгружаем актуальные изменения.
-git fetch --all || die "не удалось выполнить git fetch."
+if [ "$SKIP_FETCH" -eq 0 ]; then
+  git fetch --all || die "не удалось выполнить git fetch."
+else
+  echo "Пропускаем git fetch (-f)."
+fi
 
 # Получаем имя текущей ветки.
 current_branch=$(git rev-parse --abbrev-ref HEAD)
